@@ -1,6 +1,6 @@
 # Abderrahmane Messaoudi
 
-Personal cybersecurity and computer engineering portfolio built with React, Vite, TypeScript, Tailwind CSS, Framer Motion and Lucide. All interactions run in the browser. The site's fonts and hero artwork are served locally.
+Personal cybersecurity and computer engineering portfolio built with React, Vite, TypeScript, Tailwind CSS, Framer Motion and Lucide. All interactions run in the browser. The site's fonts are served locally.
 
 ## Run locally
 

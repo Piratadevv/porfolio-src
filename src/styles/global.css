@@ -1,9 +1,18 @@
 @import 'tailwindcss';
 
+@font-face {
+  font-family: 'GohuFont 14';
+  src: url('/fonts/gohufont-14.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
-  --font-display: 'Bricolage Grotesque Variable', sans-serif;
-  --font-sans: 'DM Sans Variable', sans-serif;
+  --font-display: 'Ubuntu', sans-serif;
+  --font-sans: 'Ubuntu', sans-serif;
   --font-mono: 'JetBrains Mono Variable', monospace;
+  --font-title: 'GohuFont 14', monospace;
 }
 
 :root {
@@ -104,9 +113,8 @@ h2,
 h3,
 h4 {
   font-family: var(--font-display);
-  font-weight: 550;
+  font-weight: 500;
   letter-spacing: -0.03em;
-  font-variation-settings: 'opsz' 42;
   line-height: 1.1;
   text-wrap: balance;
 }

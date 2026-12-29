@@ -62,7 +62,7 @@ test('Stack and archive open interactive project labs', async ({ page }) => {
   await load(page)
   await page.getByRole('button', { name: 'Stack', exact: true }).click()
   await expect(page.locator('.folder')).toHaveCount(6)
-  await page.getByRole('button', { name: /ESP32 RF/ }).click()
+  await page.locator('.folder').filter({ hasText: 'ESP32 RF' }).click()
   const dialog = page.getByRole('dialog')
   for (const [name, chip] of [
     ['2.4 GHz', 'nRF24L01'],
@@ -76,7 +76,7 @@ test('Stack and archive open interactive project labs', async ({ page }) => {
   await expect(dialog).toHaveCount(0)
   await page.getByRole('button', { name: 'Archive', exact: true }).click()
   await expect(page.locator('tbody tr')).toHaveCount(6)
-  const lab = page.getByRole('button', { name: /NetFreex/ })
+  const lab = page.locator('tbody').getByRole('button', { name: /NetFreex/ })
   await lab.hover()
   await expect(page.locator('.thumb')).toContainText('NetFreex')
   await lab.click()
@@ -111,6 +111,125 @@ test('Profile destinations and TryHackMe artwork', async ({ page }) => {
   await page.keyboard.press('Control+k')
   await page.getByRole('combobox').fill('TryHackMe')
   await expect(page.getByRole('option', { name: /TryHackMe/ }).locator('.thm-logo')).toBeVisible()
+})
+
+test('Hero terminal lists every project and opens dossiers from rows', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await load(page)
+  const terminal = page.locator('.terminal')
+  await expect(terminal.locator('.terminal-bar-title')).toHaveText(
+    'abderrahmane@kali: ~/projects',
+  )
+  const prompt = terminal.locator('.terminal-prompt').first()
+  await expect(prompt.locator('.terminal-prompt-line')).toHaveCount(2)
+  await expect(prompt).toContainText('abderrahmane㉿kali')
+  await expect(prompt).toContainText('~/projects')
+  await expect(prompt).toContainText('ls -la')
+  await expect(terminal.locator('.terminal-entry')).toHaveCount(1)
+  await expect(terminal.locator('.terminal-row')).toHaveCount(projects.length)
+  for (const [index, project] of projects.entries()) {
+    const row = terminal.locator('.terminal-row').nth(index)
+    await expect(row).toContainText(String(index + 1).padStart(2, '0'))
+    await expect(row).toContainText(`${project.id}/`)
+    await expect(row).toContainText(project.shortTitle)
+    await expect(row).toContainText(project.domain)
+  }
+  for (const width of [375, 540, 800, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 850 })
+    await expect(terminal).toBeVisible()
+    expect(await terminal.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBeTruthy()
+    expect(
+      await terminal.locator('.terminal-scroll').evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBeTruthy()
+    await fits(page)
+  }
+  await page.setViewportSize({ width: 1440, height: 850 })
+  const terminalBox = await terminal.boundingBox()
+  const copyBox = await page.locator('.hero-copy').boundingBox()
+  expect(terminalBox!.width).toBeGreaterThanOrEqual(634)
+  expect(copyBox!.x + copyBox!.width).toBeLessThanOrEqual(terminalBox!.x)
+  await page.setViewportSize({ width: 1366, height: 850 })
+  const row = terminal.locator('.terminal-row').first()
+  await row.click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.locator('h2')).toHaveText(projects[0].title)
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(row).toBeFocused()
+  const secondRow = terminal.locator('.terminal-row').nth(1)
+  await secondRow.focus()
+  await page.keyboard.press('Enter')
+  await expect(dialog.locator('h2')).toHaveText(projects[1].title)
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(secondRow).toBeFocused()
+})
+
+test('Hero terminal commands handle ls, help, clear and open', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await load(page)
+  const terminal = page.locator('.terminal')
+  const input = page.getByRole('textbox', { name: 'Terminal command' })
+  await expect(input).toBeVisible()
+  await input.fill('ls')
+  await input.press('Enter')
+  await expect(terminal.locator('.terminal-listing')).toHaveCount(2)
+  await expect(terminal.locator('.terminal-listing').last().locator('.terminal-row')).toHaveCount(
+    projects.length,
+  )
+  await expect(input).toHaveValue('')
+  await expect(input).toBeFocused()
+  const dialog = page.getByRole('dialog')
+  await input.fill('open 2')
+  await input.press('Enter')
+  await expect(dialog.locator('h2')).toHaveText(projects[1].title)
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(input).toBeFocused()
+  await input.fill('open netfreex')
+  await input.press('Enter')
+  await expect(dialog.locator('h2')).toHaveText(projects[4].title)
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await input.fill('open nope')
+  await input.press('Enter')
+  await expect(terminal.locator('.terminal-error').last()).toContainText('not found')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await input.fill('help')
+  await input.press('Enter')
+  await expect(terminal.locator('.terminal-result').last()).toContainText('open <name|index>')
+  await expect(terminal.locator('.terminal-result').last()).toContainText('clear')
+  await input.fill('clear')
+  await input.press('Enter')
+  await expect(terminal.locator('.terminal-entry')).toHaveCount(0)
+  await expect(terminal.locator('.terminal-row')).toHaveCount(0)
+  await input.fill('ls')
+  await input.press('Enter')
+  await expect(terminal.locator('.terminal-row')).toHaveCount(projects.length)
+})
+
+test('Ubuntu typography keeps GohuFont only on the hero title', async ({ page }) => {
+  await load(page)
+  await page.getByRole('button', { name: 'Stack', exact: true }).click()
+  await expect(page.locator('.folder-title').first()).toBeVisible()
+  const fonts = await page.evaluate(() => {
+    const family = (selector: string) =>
+      getComputedStyle(document.querySelector(selector)!).fontFamily
+    return {
+      body: getComputedStyle(document.body).fontFamily,
+      hero: family('.hero h1'),
+      section: family('#projects-title'),
+      folder: family('.folder-title'),
+      terminal: family('.terminal'),
+      ready: document.fonts.check('16px "GohuFont 14"'),
+    }
+  })
+  expect(fonts.body).toContain('Ubuntu')
+  expect(fonts.hero).toContain('GohuFont')
+  expect(fonts.section).toContain('Ubuntu')
+  expect(fonts.folder).toContain('Ubuntu')
+  expect(fonts.terminal).toContain('JetBrains Mono')
+  expect(fonts.ready).toBe(true)
 })
 
 test('Keyboard palette, jumping, focus and clipboard', async ({ page, context }) => {
@@ -249,18 +368,10 @@ test('Logos stay monochrome in both themes, including hover and selection', asyn
   }
 })
 
-test('Internship radar keeps the dates visible with or without motion', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
+test('Internship availability keeps the dates visible', async ({ page }) => {
   await load(page)
   const status = page.locator('.status')
-  const animations = () =>
-    status.evaluate((el) =>
-      el.getAnimations({ subtree: true }).map((a) => (a as CSSAnimation).animationName),
-    )
-  await expect.poll(animations).toContain('radar-sweep')
-  await expect(status.locator('.status-radar')).toHaveAttribute('aria-hidden', 'true')
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await expect.poll(animations).toEqual([])
+  await expect(status.locator('.status-radar')).toHaveCount(0)
   for (const width of [375, 1440]) {
     await page.setViewportSize({ width, height: 812 })
     await expect(status).toBeInViewport({ ratio: 1 })

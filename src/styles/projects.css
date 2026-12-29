@@ -306,7 +306,7 @@
   min-width: 0;
 }
 .folder-title {
-  font: 550 clamp(26px, 2.5vw, 40px)/1.1 var(--font-display);
+  font: 500 clamp(26px, 2.5vw, 40px)/1.1 var(--font-display);
   letter-spacing: -0.03em;
   text-wrap: balance;
 }

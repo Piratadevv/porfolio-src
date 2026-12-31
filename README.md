@@ -15,7 +15,7 @@ Press Cmd+K or Ctrl+K to search pages, projects, tools, and actions. Arrow keys 
 
 ## Personalize
 
-- Edit `src/data/profile.ts` for the email address, profile links, and timeline. The hero, contact section and command palette use the same destinations. To host a CV on the site, put a PDF in `public/` and set `Download CV` to its root path, such as `/cv.pdf`.
+- Edit `src/data/profile.ts` for the email address, profile links, and timeline. The hero, contact section and command palette use the same destinations. `Request CV` opens a Gmail compose tab addressed to that email with the subject `CV Request`.
 - Edit `src/data/projects.ts` for case studies, technology tags, and diagram labels. `src/components/TopologyMap.tsx` defines the node positions and connections. `src/components/Diagram.tsx` defines the component icons.
 - Put project photos in `src/assets/dossiers/` using the file names below. The gallery uses the original images, skips missing files and only loads them when the dossier opens. Rebuild after changing the files. The image captions, order and alternative text are in `src/data/projects.ts`.
 - The alerts, radio readings, and private routing controls in `src/components/MiniLabs.tsx` are local simulations. They do not send data or interact with a real network.

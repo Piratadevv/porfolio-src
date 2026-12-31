@@ -89,7 +89,7 @@ export function CopyEmail({ primary = false }: { primary?: boolean }) {
   )
 }
 
-export const socials: { name: Exclude<LinkName, 'Download CV'>; icon: LucideIcon }[] = [
+export const socials: { name: Exclude<LinkName, 'Request CV'>; icon: LucideIcon }[] = [
   { name: 'GitHub', icon: Github },
   { name: 'LinkedIn', icon: Linkedin },
   { name: 'TryHackMe', icon: TryHackMeLogo },
@@ -107,16 +107,18 @@ export function ExternalLink({
   label?: string
 }) {
   const { openLink } = useActions()
+  const href = links[name]
+  const isPlaceholder = href === '#'
   return (
     <a
       className={className}
-      href={links[name]}
+      href={href}
       aria-label={label ?? name}
       title={name}
-      target={links[name] === '#' ? undefined : '_blank'}
-      rel="noopener noreferrer"
+      target={isPlaceholder ? undefined : '_blank'}
+      rel={isPlaceholder ? undefined : 'noopener noreferrer'}
       onClick={(e) => {
-        if (links[name] === '#') {
+        if (isPlaceholder) {
           e.preventDefault()
           openLink(name)
         }

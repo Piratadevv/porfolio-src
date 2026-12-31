@@ -30,10 +30,66 @@ async function fits(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
 }
 
-test('Topology preview, six dossiers and simulated alerts', async ({ page }) => {
+test('Hero identity, Request CV and Stack as the default project view', async ({
+  page,
+  context,
+}) => {
+  await context.route('https://mail.google.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/html', body: 'Gmail compose stub' }),
+  )
   await load(page)
-  await page.getByText('Explore Topology').click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Abderrahmane Messaoudi')
+  await expect(page.locator('.hero-role')).toHaveText(
+    'Cybersecurity Engineering Student | SOC & Network Security',
+  )
+  await expect(page.locator('.hero-intro')).toContainText(
+    'Final-year Cybersecurity & Computer Engineering student in Agadir. I design SOC detection pipelines, hardened infrastructure, and hands-on security tools.',
+  )
+  await expect(page.locator('.status')).toContainText('Available for PFE Internship')
+  await expect(page.locator('.status')).toContainText('Feb 2027')
+  await expect(page.locator('.status')).toContainText('4–6 months')
+  await expect(page.locator('.hero').getByRole('link', { name: 'View Projects' })).toHaveAttribute(
+    'href',
+    '#projects',
+  )
+  await expect(page.locator('.segmented button')).toHaveText([/Projects/, /Stack/, /Archive/])
+  await expect(page.getByRole('button', { name: 'Stack', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(page.locator('.folder')).toHaveCount(6)
+  await expect(page.locator('.node')).toHaveCount(0)
+  await expect(page.getByText('Download CV')).toHaveCount(0)
+  const href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=CV%20Request`
+  const request = page.locator('#contact').getByRole('link', { name: 'Request CV', exact: true })
+  await expect(request).toHaveAttribute('href', href)
+  await expect(request).toHaveAttribute('target', '_blank')
+  await expect(request).toHaveAttribute('rel', 'noopener noreferrer')
+  await expect(request.locator('.lucide-mail')).toBeVisible()
+  const contactPopupPromise = page.waitForEvent('popup')
+  await request.click()
+  const contactPopup = await contactPopupPromise
+  await contactPopup.waitForURL(href)
+  await expect(contactPopup).toHaveURL(href)
+  await contactPopup.close()
+  await page.keyboard.press('Control+k')
+  const command = page.getByRole('option', { name: /Request CV/ })
+  await expect(command).toBeVisible()
+  await expect(command.locator('.lucide-mail')).toBeVisible()
+  await expect(page.getByRole('option', { name: /Download CV/ })).toHaveCount(0)
+  const palettePopupPromise = page.waitForEvent('popup')
+  await command.click()
+  const palettePopup = await palettePopupPromise
+  await palettePopup.waitForURL(href)
+  await expect(palettePopup).toHaveURL(href)
+  await palettePopup.close()
+})
+
+test('Projects preview, six dossiers and simulated alerts', async ({ page }) => {
+  await load(page)
+  await page.getByRole('link', { name: 'View Projects' }).click()
   await expect(page).toHaveURL(/#projects/)
+  await page.getByRole('button', { name: 'Projects', exact: true }).click()
   const soc = page.locator('.node').first()
   await soc.hover()
   await expect(page.locator('.node-position.dim')).toHaveCount(5)
@@ -275,6 +331,8 @@ test('All three layouts fit small touch screens and tablet widths', async ({ bro
   await page.getByRole('button', { name: 'Open menu' }).tap()
   await page.getByRole('navigation', { name: 'Mobile' }).getByText('Projects').tap()
   await expect(page).toHaveURL(/#projects/)
+  await expect(page.locator('.folder')).toHaveCount(6)
+  await page.getByRole('button', { name: 'Projects', exact: true }).tap()
   await expect(page.locator('.cluster')).toHaveCount(4)
   await page.locator('.node').first().tap()
   await expect(page.locator('.drawer')).toBeVisible()
@@ -282,7 +340,7 @@ test('All three layouts fit small touch screens and tablet widths', async ({ bro
   await page.getByLabel('Close dossier').tap()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   for (const [view, item] of [
-    ['Topology', '.node'],
+    ['Projects', '.node'],
     ['Stack', '.folder'],
     ['Archive', 'tbody tr'],
   ]) {
@@ -314,12 +372,12 @@ for (const mode of ['dark', 'paper']) {
     for (const [view, selector] of [
       ['Stack', '.folder'],
       ['Archive', 'tbody tr'],
-      ['Topology', '.node'],
+      ['Projects', '.node'],
     ]) {
       await page.getByRole('button', { name: view, exact: true }).click()
       await expect(page.locator(selector)).toHaveCount(6)
       await expect(page.locator('#projects > div').last()).toHaveCSS('opacity', '1')
-      if (view !== 'Topology') await inspect(page)
+      if (view !== 'Projects') await inspect(page)
     }
     await page.keyboard.press('Control+k')
     await expect(page.getByRole('combobox')).toBeFocused()
@@ -384,6 +442,7 @@ test('Internship availability keeps the dates visible', async ({ page }) => {
 test('Dossiers show only their own images and return focus after zooming', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await load(page)
+  await page.getByRole('button', { name: 'Projects', exact: true }).click()
   const dir = 'src/assets/dossiers'
   const files = existsSync(dir) ? readdirSync(dir) : []
   for (const project of projects) {

@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
-  ArrowDownToLine,
   ArrowUpRight,
   CornerDownLeft,
   Copy,
   Hash,
+  Mail,
   Moon,
   Search,
   Sun,
@@ -63,11 +63,12 @@ export default function CommandPalette() {
       },
     })),
     {
-      label: 'Download CV',
-      icon: ArrowDownToLine,
+      label: 'Request CV',
+      icon: Mail,
       kind: 'Link',
+      keywords: 'email resume',
       run: () => {
-        openLink('Download CV')
+        openLink('Request CV')
         close()
       },
     },

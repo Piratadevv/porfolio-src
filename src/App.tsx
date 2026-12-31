@@ -84,14 +84,11 @@ export default function App() {
     }
   }
   function openLink(name: LinkName) {
-    if (links[name] === '#') {
-      notify(
-        name === 'Download CV'
-          ? 'CV available on request. Please email me.'
-          : `${name} link coming soon.`,
-      )
+    const href = links[name]
+    if (href === '#') {
+      notify(`${name} link coming soon.`)
     } else {
-      window.open(links[name], '_blank', 'noopener,noreferrer')
+      window.open(href, '_blank', 'noopener,noreferrer')
     }
   }
   function goTo(section: Section) {

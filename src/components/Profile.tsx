@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowUp, ArrowDownToLine, BriefcaseBusiness, GraduationCap, MapPin } from 'lucide-react'
+import { ArrowUp, BriefcaseBusiness, GraduationCap, Mail, MapPin } from 'lucide-react'
 import { email, journey } from '../data/profile'
 import BentoSkills from './BentoSkills'
 import { CopyEmail, ExternalLink, Magnetic, Reveal, Socials } from './Primitives'
@@ -73,9 +73,9 @@ export default function Profile() {
             <Magnetic>
               <CopyEmail primary />
             </Magnetic>
-            <ExternalLink name="Download CV" className="pill secondary">
-              <ArrowDownToLine size={17} />
-              Download CV
+            <ExternalLink name="Request CV" className="pill secondary">
+              <Mail size={17} />
+              Request CV
             </ExternalLink>
           </div>
           <Socials labels />

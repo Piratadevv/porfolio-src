@@ -1,9 +1,10 @@
 export const email = 'contact.messaoudiabde@gmail.com'
+export const cvRequestHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent('CV Request')}`
 export const links = {
   GitHub: 'https://github.com/Piratadevv',
   LinkedIn: 'https://www.linkedin.com/in/abderrahmane-messaoudi/',
   TryHackMe: 'https://tryhackme.com/p/Piratazin',
-  'Download CV': '#',
+  'Request CV': cvRequestHref,
 }
 
 export const sections = ['About', 'Projects', 'Skills', 'Journey', 'Contact'] as const

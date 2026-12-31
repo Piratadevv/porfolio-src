@@ -17,10 +17,11 @@ import TopologyMap from './TopologyMap'
 import { ease, spring } from './motion'
 
 const views = [
-  { name: 'Topology', icon: Waypoints, component: TopologyMap },
+  { name: 'Projects', icon: Waypoints, component: TopologyMap },
   { name: 'Stack', icon: Layers, component: Stack },
   { name: 'Archive', icon: List, component: Archive },
 ]
+const defaultView = views.find((view) => view.name === 'Stack')!
 
 function Folder({ project, index }: { project: Project; index: number }) {
   const { openProject } = useActions()
@@ -177,7 +178,7 @@ function Archive() {
 }
 
 export default function Projects() {
-  const [view, setView] = useState(views[0])
+  const [view, setView] = useState(defaultView)
   return (
     <section
       className="shell section projects"

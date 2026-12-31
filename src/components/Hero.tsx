@@ -53,21 +53,20 @@ export default function Hero() {
             <Availability />
           </motion.div>
           <motion.h1 id="hero-title" variants={enter}>
-            Engineering calm,
-            <br /> resilient systems
-            <br /> <span>&amp; security.</span>
+            Abderrahmane
+            <br /> <span>Messaoudi</span>
           </motion.h1>
-          <motion.p variants={enter}>
-            <strong>Abderrahmane Messaoudi</strong>
-            <br />
-            Final-year Cybersecurity &amp; Computer Engineering
-            student in Agadir. I design SOC detection pipelines, hardened infrastructure, and hands-on
-            security tools.
+          <motion.p className="hero-role" variants={enter}>
+            Cybersecurity Engineering Student <span>|</span> SOC &amp; Network Security
+          </motion.p>
+          <motion.p className="hero-intro" variants={enter}>
+            Final-year Cybersecurity &amp; Computer Engineering student in Agadir. I design SOC detection
+            pipelines, hardened infrastructure, and hands-on security tools.
           </motion.p>
           <motion.div variants={enter} className="hero-actions flex items-center">
             <Magnetic>
               <a className="pill primary" href="#projects">
-                Explore Topology <ArrowDown size={18} />
+                View Projects <ArrowDown size={18} />
               </a>
             </Magnetic>
             <CopyEmail />
